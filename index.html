@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get Expressions Quiz</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+}
+
+.card{
+    width:700px;
+    max-width:92%;
+    background:white;
+    border-radius:20px;
+    padding:35px;
+    box-shadow:0 20px 45px rgba(0,0,0,.25);
+    animation:fade .5s;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(15px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+h1{
+    text-align:center;
+    color:#4b4b4b;
+    margin-bottom:10px;
+}
+
+.progress{
+    text-align:center;
+    color:#666;
+    margin-bottom:25px;
+}
+
+.question{
+    font-size:24px;
+    margin-bottom:30px;
+    line-height:1.5;
+    color:#333;
+}
+
+.option{
+    width:100%;
+    padding:15px;
+    margin:10px 0;
+    border:none;
+    border-radius:12px;
+    background:#f3f5ff;
+    cursor:pointer;
+    font-size:18px;
+    transition:.25s;
+}
+
+.option:hover{
+    background:#dbe4ff;
+    transform:scale(1.02);
+}
+
+.option:disabled{
+    cursor:default;
+}
+
+.correct{
+    background:#4CAF50!important;
+    color:white;
+}
+
+.wrong{
+    background:#e74c3c!important;
+    color:white;
+}
+
+.feedback{
+    margin-top:25px;
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+    min-height:35px;
+}
+
+.score{
+    text-align:center;
+    font-size:32px;
+    color:#444;
+    margin-top:20px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="card">
+
+<h1>GET Expressions Quiz</h1>
+
+<div class="progress" id="progress"></div>
+
+<div class="question" id="question"></div>
+
+<div id="answers"></div>
+
+<div class="feedback" id="feedback"></div>
+
+</div>
+
+<script>
+
+const quiz=[
+
+{
+q:"Your fridge is completely empty. You need to ________.",
+a:[
+"get a haircut",
+"get groceries",
+"get a promotion"
+],
+correct:1
+},
+
+{
+q:"You have a job interview tomorrow. You really want to ________.",
+a:[
+"get a job",
+"get a gift",
+"get a cold"
+],
+correct:0
+},
+
+{
+q:"You are very thirsty after a long walk. You want to ________.",
+a:[
+"get a drink",
+"get a ticket",
+"get information"
+],
+correct:0
+},
+
+{
+q:"Your hair is very long and messy. It's time to ________.",
+a:[
+"get a chance",
+"get a haircut",
+"get a promotion"
+],
+correct:1
+},
+
+{
+q:"You want to visit London by plane. First, you need to ________.",
+a:[
+"get a ticket",
+"get help",
+"get permission"
+],
+correct:0
+},
+
+{
+q:"You don't know the way to the station. You need to ________.",
+a:[
+"get a drink",
+"get information",
+"get groceries"
+],
+correct:1
+},
+
+{
+q:"You are a student and you want to leave the classroom early. You must ________ from the teacher.",
+a:[
+"get a chance",
+"get permission",
+"get a cold"
+],
+correct:1
+},
+
+{
+q:"You have a sore throat and a high temperature. You probably ________.",
+a:[
+"get a gift",
+"get a promotion",
+"get a cold"
+],
+correct:2
+},
+
+{
+q:"You work very hard every day. Your boss is happy with you. You hope to ________.",
+a:[
+"get a haircut",
+"get a promotion",
+"get a ticket"
+],
+correct:1
+},
+
+{
+q:"It's your birthday today. You want to ________ from your family.",
+a:[
+"get a gift",
+"get a job",
+"get help"
+],
+correct:0
+}
+
+];
+
+let current=0;
+let score=0;
+
+function loadQuestion(){
+
+const q=quiz[current];
+
+document.getElementById("progress").textContent=
+`Question ${current+1} of ${quiz.length}`;
+
+document.getElementById("question").textContent=q.q;
+
+document.getElementById("feedback").textContent="";
+
+const answers=document.getElementById("answers");
+answers.innerHTML="";
+
+q.a.forEach((text,index)=>{
+
+const btn=document.createElement("button");
+
+btn.className="option";
+
+btn.textContent=String.fromCharCode(97+index)+") "+text;
+
+btn.onclick=()=>check(index,btn);
+
+answers.appendChild(btn);
+
+});
+
+}
+
+function check(choice,button){
+
+const q=quiz[current];
+
+const buttons=document.querySelectorAll(".option");
+
+buttons.forEach(b=>b.disabled=true);
+
+if(choice===q.correct){
+
+button.classList.add("correct");
+
+document.getElementById("feedback").innerHTML=
+"✅ Correct!";
+
+score++;
+
+}else{
+
+button.classList.add("wrong");
+
+buttons[q.correct].classList.add("correct");
+
+document.getElementById("feedback").innerHTML=
+`❌ Incorrect!<br><br>Correct answer: <b>${q.a[q.correct]}</b>`;
+
+}
+
+setTimeout(()=>{
+
+current++;
+
+if(current<quiz.length){
+
+loadQuestion();
+
+}else{
+
+finish();
+
+}
+
+},1800);
+
+}
+
+function finish(){
+
+document.querySelector(".card").innerHTML=`
+
+<h1>🎉 Quiz Finished!</h1>
+
+<div class="score">
+
+You scored <br><br>
+
+<b>${score} / ${quiz.length}</b>
+
+<br><br>
+
+${score===quiz.length?"🏆 Perfect!":
+score>=8?"🌟 Excellent!":
+score>=6?"👍 Good job!":
+"📚 Keep practicing!"}
+
+</div>
+
+`;
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
